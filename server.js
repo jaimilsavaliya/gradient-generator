@@ -4,6 +4,7 @@ const path = require('path');
 const { exec } = require('child_process');
 
 const PORT = process.env.PORT || 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -33,48 +34,68 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Redirect root to /gradient-lab so it matches Next.js App Router's SSR route
+  // Redirect root to /gradient-lab to match Next.js App Router routing
   if (pathname === '/') {
     res.writeHead(302, { 'Location': '/gradient-lab' });
     res.end();
     return;
   }
 
-  // Serve app HTML
+  // Serve main application HTML
   if (pathname === '/gradient-lab' || pathname === '/index.html') {
-    const htmlPath = path.join(__dirname, 'index.html');
-    if (fs.existsSync(htmlPath)) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(fs.readFileSync(htmlPath));
-      return;
+    const htmlCandidates = [
+      path.join(PUBLIC_DIR, 'index.html'),
+      path.join(__dirname, 'index.html')
+    ];
+    for (const htmlPath of htmlCandidates) {
+      if (fs.existsSync(htmlPath) && fs.statSync(htmlPath).isFile()) {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-cache'
+        });
+        fs.createReadStream(htmlPath).pipe(res);
+        return;
+      }
     }
   }
 
   // Normalize chunk and asset requests
   let baseName = path.basename(pathname);
 
-  // Map font styles
+  // Map font & CSS aliases
   if (baseName === 'css' || pathname.includes('satoshi.css')) {
     baseName = 'satoshi.css';
   } else if (pathname.includes('0hb3ae-78g0aw')) {
     baseName = '0hb3ae-78g0aw.css';
   }
 
-  // Look for target file
-  let candidate = path.join(__dirname, baseName);
-  if (!fs.existsSync(candidate)) {
-    candidate = path.join(__dirname, pathname);
-  }
+  // Look for target file across structured locations
+  const cleanPath = pathname.replace(/^\/+/, '');
+  const candidates = [
+    // 1. Direct path inside public/ (e.g. public/_next/static/chunks/...)
+    path.join(PUBLIC_DIR, cleanPath),
+    // 2. Chunks directory
+    path.join(PUBLIC_DIR, '_next', 'static', 'chunks', baseName),
+    // 3. CSS directory
+    path.join(PUBLIC_DIR, '_next', 'static', 'css', baseName),
+    // 4. Directly under public/
+    path.join(PUBLIC_DIR, baseName),
+    // 5. Fallback paths from project root
+    path.join(__dirname, cleanPath),
+    path.join(__dirname, baseName)
+  ];
 
-  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-    const ext = path.extname(candidate).toLowerCase();
-    res.writeHead(200, {
-      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'no-cache'
-    });
-    fs.createReadStream(candidate).pipe(res);
-    return;
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      const ext = path.extname(candidate).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'no-cache'
+      });
+      fs.createReadStream(candidate).pipe(res);
+      return;
+    }
   }
 
   // Mock API endpoints (lead capture, analytics, tracking)

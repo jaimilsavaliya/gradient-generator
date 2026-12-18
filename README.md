@@ -54,26 +54,32 @@ Once running, navigate to **[http://localhost:3000](http://localhost:3000)** in 
 
 ```
 .
-├── index.html                 # Clean, standalone application HTML
-├── server.js                  # Zero-dependency local web server
-├── start.bat                  # 1-click Windows launcher
-├── package.json               # npm / bun project metadata
-├── satoshi.css                # Typography stylesheet (Satoshi font)
-├── 0hb3ae-78g0aw.css          # Core application styling
-├── turbopack-05gaw1s7-.50z.js # Normalized Turbopack module runtime
-├── 0bj70hloq.3_0.js           # WebGL shader engine & GLSL definitions
-├── 0h5pkqh980u1z.js           # Presets, video muxer & UI modal logic
-├── 08aw1k4i07fih.js           # React client runtime & navigation
-├── 040bn2m930--8.js           # UI & React components
-├── 0~morbt9ml1pj.js           # Canvas & interaction modules
-├── 0d3tkj33oycf2.js           # Layout & control panels
-├── 0qe6ouy17v.zt.js           # Auxiliary utilities & shader helpers
-├── 0k9~-3~05jzlb.js           # Palette & gradient computation helpers
-├── 0cje14_narrpx.js           # Client router helpers
-├── 14225nknc2opm.js           # Client hydration entry
-├── 142cbafb4ijr1.js           # Core runtime bundle
-├── 03~yq9q893hmn.js           # Browser polyfills
-└── README.md                  # Project documentation
+├── public/                                # Public web assets & entry points
+│   ├── index.html                         # Clean, standalone application HTML
+│   └── _next/
+│       └── static/
+│           ├── chunks/                    # WebGL engine, React UI & Turbopack chunks
+│           │   ├── 0bj70hloq.3_0.js       # WebGL shader engine & GLSL definitions
+│           │   ├── 0h5pkqh980u1z.js       # Presets, video muxer & UI modal logic
+│           │   ├── 08aw1k4i07fih.js       # React client runtime & navigation
+│           │   ├── 040bn2m930--8.js       # UI & React components
+│           │   ├── 0~morbt9ml1pj.js       # Canvas & interaction modules
+│           │   ├── 0d3tkj33oycf2.js       # Layout & control panels
+│           │   ├── 0qe6ouy17v.zt.js       # Auxiliary utilities & shader helpers
+│           │   ├── 0k9~-3~05jzlb.js       # Palette & gradient computation helpers
+│           │   ├── 0cje14_narrpx.js       # Client router helpers
+│           │   ├── 14225nknc2opm.js       # Client hydration entry
+│           │   ├── 142cbafb4ijr1.js       # Core runtime bundle
+│           │   ├── 03~yq9q893hmn.js       # Browser polyfills
+│           │   └── turbopack-05gaw1s7-.50z.js # Normalized Turbopack module runtime
+│           └── css/                       # Application stylesheets
+│               ├── 0hb3ae-78g0aw.css      # Core application styling
+│               └── satoshi.css            # Typography stylesheet (Satoshi font)
+├── .gitignore                             # Git ignore rules
+├── package.json                           # npm / bun project metadata
+├── README.md                              # Project documentation
+├── server.js                              # Zero-dependency local web server
+└── start.bat                              # 1-click Windows launcher
 ```
 
 ---
@@ -82,5 +88,6 @@ Once running, navigate to **[http://localhost:3000](http://localhost:3000)** in 
 
 This project is built as a client-side WebGL application:
 - **Zero External Dependencies Required**: The included `server.js` uses standard Node.js built-ins (`http`, `fs`, `path`, `child_process`). No `npm install` needed to run.
-- **Local Asset Resolution**: All JavaScript chunks and stylesheets are resolved directly from the local directory.
+- **Clean Asset Organization**: All static chunks, styles, and entry HTML are cleanly separated into `public/`, keeping the project root minimal and uncluttered.
+- **Local Asset Resolution**: All JavaScript chunks and stylesheets are resolved directly from the local directory structure with resilient fallback paths.
 - **Runtime Normalization**: Turbopack chunk promise lookups have been normalized to resolve by clean chunk basenames, ensuring reliable module registration and hydration across any port or host.
